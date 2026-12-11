@@ -19,7 +19,7 @@ public interface CourseRepository extends JpaRepository<Course, Long> {
     @EntityGraph(attributePaths = {"department"})
     @Query("""
             SELECT c FROM Course c
-            WHERE (:deptCode IS NULL OR UPPER(c.department.code) = UPPER(:deptCode))
+            WHERE (:deptCode IS NULL OR UPPER(c.department.code) = UPPER(CAST(:deptCode AS string)))
               AND (:semester IS NULL OR c.semester = :semester)
             ORDER BY c.semester ASC, c.code ASC
             """)

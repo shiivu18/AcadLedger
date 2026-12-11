@@ -28,11 +28,11 @@ public interface StudentProfileRepository extends JpaRepository<StudentProfile, 
     @EntityGraph(attributePaths = {"department"})
     @Query("""
             SELECT s FROM StudentProfile s
-            WHERE (:deptCode IS NULL OR UPPER(s.department.code) = UPPER(:deptCode))
+            WHERE (:deptCode IS NULL OR UPPER(s.department.code) = UPPER(CAST(:deptCode AS string)))
               AND (:semester IS NULL OR s.currentSemester = :semester)
-              AND (:query IS NULL OR LOWER(s.fullName) LIKE LOWER(CONCAT('%', :query, '%'))
-                   OR LOWER(s.rollNumber) LIKE LOWER(CONCAT('%', :query, '%'))
-                   OR LOWER(s.email) LIKE LOWER(CONCAT('%', :query, '%')))
+              AND (:query IS NULL OR LOWER(s.fullName) LIKE LOWER(CONCAT('%', CAST(:query AS string), '%'))
+                   OR LOWER(s.rollNumber) LIKE LOWER(CONCAT('%', CAST(:query AS string), '%'))
+                   OR LOWER(s.email) LIKE LOWER(CONCAT('%', CAST(:query AS string), '%')))
             """)
     Page<StudentProfile> search(
             @Param("deptCode") String deptCode,
@@ -45,7 +45,7 @@ public interface StudentProfileRepository extends JpaRepository<StudentProfile, 
     @Query("""
             SELECT s FROM StudentProfile s
             WHERE s.active = true
-              AND (:deptCode IS NULL OR UPPER(s.department.code) = UPPER(:deptCode))
+              AND (:deptCode IS NULL OR UPPER(s.department.code) = UPPER(CAST(:deptCode AS string)))
             """)
     List<StudentProfile> findActiveByDepartment(@Param("deptCode") String deptCode);
 }

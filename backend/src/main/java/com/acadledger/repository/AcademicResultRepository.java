@@ -31,8 +31,8 @@ public interface AcademicResultRepository extends JpaRepository<AcademicResult, 
             SELECT r FROM AcademicResult r
             WHERE (:semester IS NULL OR r.semester = :semester)
               AND (:status IS NULL OR r.status = :status)
-              AND (:courseCode IS NULL OR UPPER(r.course.code) = UPPER(:courseCode))
-              AND (:deptCode IS NULL OR UPPER(r.student.department.code) = UPPER(:deptCode))
+              AND (:courseCode IS NULL OR UPPER(r.course.code) = UPPER(CAST(:courseCode AS string)))
+              AND (:deptCode IS NULL OR UPPER(r.student.department.code) = UPPER(CAST(:deptCode AS string)))
               AND (:studentId IS NULL OR r.student.id = :studentId)
             """)
     Page<AcademicResult> search(
@@ -48,7 +48,7 @@ public interface AcademicResultRepository extends JpaRepository<AcademicResult, 
     @Query("""
             SELECT r FROM AcademicResult r
             WHERE r.semester = :semester
-              AND (:deptCode IS NULL OR UPPER(r.student.department.code) = UPPER(:deptCode))
+              AND (:deptCode IS NULL OR UPPER(r.student.department.code) = UPPER(CAST(:deptCode AS string)))
               AND r.status IN :statuses
             """)
     List<AcademicResult> findBySemesterAndDepartmentAndStatuses(
@@ -60,7 +60,7 @@ public interface AcademicResultRepository extends JpaRepository<AcademicResult, 
     @EntityGraph(attributePaths = {"student", "student.department", "course"})
     @Query("""
             SELECT r FROM AcademicResult r
-            WHERE (:deptCode IS NULL OR UPPER(r.student.department.code) = UPPER(:deptCode))
+            WHERE (:deptCode IS NULL OR UPPER(r.student.department.code) = UPPER(CAST(:deptCode AS string)))
               AND (:semester IS NULL OR r.semester = :semester)
             """)
     List<AcademicResult> findAllForAnalytics(

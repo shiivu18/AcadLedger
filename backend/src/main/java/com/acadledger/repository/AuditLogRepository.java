@@ -11,9 +11,9 @@ public interface AuditLogRepository extends JpaRepository<AuditLog, Long> {
 
     @Query("""
             SELECT a FROM AuditLog a
-            WHERE (:entityType IS NULL OR UPPER(a.entityType) = UPPER(:entityType))
-              AND (:action IS NULL OR UPPER(a.action) = UPPER(:action))
-              AND (:actorEmail IS NULL OR LOWER(a.actorEmail) LIKE LOWER(CONCAT('%', :actorEmail, '%')))
+            WHERE (:entityType IS NULL OR UPPER(a.entityType) = UPPER(CAST(:entityType AS string)))
+              AND (:action IS NULL OR UPPER(a.action) = UPPER(CAST(:action AS string)))
+              AND (:actorEmail IS NULL OR LOWER(a.actorEmail) LIKE LOWER(CONCAT('%', CAST(:actorEmail AS string), '%')))
             """)
     Page<AuditLog> search(
             @Param("entityType") String entityType,
