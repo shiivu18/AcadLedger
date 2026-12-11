@@ -1,0 +1,13 @@
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://postgres:5432/acadledger}
+    driver-class-name: org.postgresql.Driver
+    username: ${DB_USERNAME:acadledger_user}
+    password: ${DB_PASSWORD}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+
+app:
+  seed:
+    enabled: ${SEED_DEMO_DATA:false}

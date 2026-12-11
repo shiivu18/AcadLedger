@@ -1,0 +1,28 @@
+# Compiled outputs
+bin/
+target/
+build/
+dist/
+out/
+*.class
+
+# Node / Frontend
+node_modules/
+frontend/dist/
+frontend/.vite/
+
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+*.local
+
+# IDE & OS
+.idea/
+.vscode/
+.settings/
+.classpath
+.project
+.DS_Store
+*.log
+students.txt

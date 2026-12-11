@@ -1,0 +1,50 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: acadledger-db
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-acadledger}
+      POSTGRES_USER: ${POSTGRES_USER:-acadledger_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-acadledger_dev_pass}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-acadledger_user} -d ${POSTGRES_DB:-acadledger}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: acadledger-backend
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      DB_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-acadledger}
+      DB_USERNAME: ${POSTGRES_USER:-acadledger_user}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-acadledger_dev_pass}
+      JWT_SECRET: ${JWT_SECRET:-acadledger-compose-secret-change-in-prod-minimum-32-chars}
+      TRANSCRIPT_SIGNING_SECRET: ${TRANSCRIPT_SIGNING_SECRET:-acadledger-compose-hmac-secret-change-in-prod}
+      CORS_ALLOWED_ORIGINS: http://localhost:3000,http://localhost:5173
+      SEED_DEMO_DATA: ${SEED_DEMO_DATA:-true}
+    ports:
+      - "8080:8080"
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: acadledger-frontend
+    depends_on:
+      - backend
+    ports:
+      - "3000:80"
+
+volumes:
+  pgdata:
